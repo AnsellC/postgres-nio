@@ -90,6 +90,12 @@ extension PostgresConnection {
             /// startup message that the client sends to the server.
             public var additionalStartupParameters: [(String, String)]
 
+            /// A callback invoked for every `NoticeResponse` the server sends
+            /// (`RAISE NOTICE`, `RAISE WARNING`, and friends), in any connection
+            /// state. Called on the connection's event loop — return quickly and
+            /// do not block. Defaults to `nil` (notices are dropped, as before).
+            public var noticeHandler: (@Sendable (PostgresNoticeMessage) -> Void)?
+
             /// Create an options structure with default values.
             ///
             /// Most users should not need to adjust the defaults.
@@ -98,6 +104,7 @@ extension PostgresConnection {
                 self.tlsServerName = nil
                 self.requireBackendKeyData = true
                 self.additionalStartupParameters = []
+                self.noticeHandler = nil
             }
         }
         

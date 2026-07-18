@@ -129,6 +129,7 @@ final class PostgresChannelHandler: ChannelDuplexHandler {
         case .noData:
             action = self.state.noDataReceived()
         case .notice(let noticeResponse):
+            self.configuration.options.noticeHandler?(PostgresNoticeMessage(noticeResponse))
             action = self.state.noticeReceived(noticeResponse)
         case .notification(let notification):
             action = self.state.notificationReceived(notification)

@@ -97,6 +97,27 @@ extension PostgresBackendMessage {
     }
 }
 
+/// A `NoticeResponse` sent by the server (`RAISE NOTICE`, `RAISE WARNING`, …),
+/// as delivered to ``PostgresConnection/Configuration/Options-swift.struct/noticeHandler``.
+public struct PostgresNoticeMessage: Sendable, Hashable {
+    /// Non-localized severity: WARNING, NOTICE, DEBUG, INFO, or LOG.
+    public let severity: String
+    /// The primary human-readable message.
+    public let message: String
+    public let detail: String?
+    public let hint: String?
+    /// The SQLSTATE code, when the server sent one.
+    public let code: String?
+
+    init(_ notice: PostgresBackendMessage.NoticeResponse) {
+        self.severity = notice.fields[.severity] ?? notice.fields[.localizedSeverity] ?? "NOTICE"
+        self.message = notice.fields[.message] ?? ""
+        self.detail = notice.fields[.detail]
+        self.hint = notice.fields[.hint]
+        self.code = notice.fields[.sqlState]
+    }
+}
+
 protocol PSQLMessageNotice {
     var fields: [PostgresBackendMessage.Field: String] { get }
     
